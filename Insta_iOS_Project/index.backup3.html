@@ -1,0 +1,606 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ffffff">
+<title>تغيير كلمة المرور • Instagram</title>
+<style>
+  /* ================= Reset & Base ================= */
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: #000;
+    color: #262626;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 16px;
+    background: #fafafa;
+  }
+
+  /* ================= iPhone Frame ================= */
+  .iphone {
+    width: 390px;
+    height: 844px;
+    max-width: 100%;
+    max-height: 100vh;
+    background: #fff;
+    border-radius: 44px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 0 0 10px #1c1c1e, 0 20px 60px rgba(0,0,0,0.45);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Notch / Dynamic Island */
+  .notch {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 118px;
+    height: 34px;
+    background: #000;
+    border-radius: 20px;
+    z-index: 100;
+  }
+
+  /* ================= Status Bar ================= */
+  .status-bar {
+    height: 54px;
+    padding: 16px 28px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 15px;
+    font-weight: 600;
+    color: #000;
+    background: #fff;
+    flex-shrink: 0;
+    font-family: -apple-system, "SF Pro Text", sans-serif;
+  }
+  .status-bar .time { letter-spacing: -0.3px; }
+  .status-bar .icons {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .status-bar .icons svg { display: block; }
+
+  /* ================= Nav Bar ================= */
+  .nav-bar {
+    height: 44px;
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #fff;
+    border-bottom: 0.5px solid #dbdbdb;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .nav-bar .back-btn {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    background: none;
+    border: none;
+    color: #0095f6;
+    font-size: 17px;
+    font-weight: 400;
+    cursor: pointer;
+    padding: 8px;
+    font-family: inherit;
+  }
+  .nav-bar .back-btn:active { opacity: 0.5; }
+  .nav-bar .back-btn svg { width: 12px; height: 20px; }
+  .nav-bar .title {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 17px;
+    font-weight: 600;
+    color: #000;
+    letter-spacing: -0.4px;
+  }
+
+  /* ================= Content ================= */
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 16px 40px;
+    background: #fff;
+    -webkit-overflow-scrolling: touch;
+  }
+  .content::-webkit-scrollbar { display: none; }
+
+  .page-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: #262626;
+    margin-bottom: 6px;
+    letter-spacing: -0.5px;
+  }
+  .page-subtitle {
+    font-size: 14px;
+    color: #8e8e8e;
+    margin-bottom: 24px;
+    line-height: 1.4;
+    letter-spacing: -0.2px;
+  }
+
+  /* ================= Form Fields ================= */
+  .field {
+    margin-bottom: 14px;
+    position: relative;
+  }
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: #262626;
+    margin-bottom: 6px;
+    padding-right: 2px;
+    letter-spacing: -0.1px;
+  }
+  .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .field input {
+    width: 100%;
+    height: 48px;
+    padding: 0 44px 0 14px;
+    font-size: 16px;
+    font-family: inherit;
+    color: #262626;
+    background: #fafafa;
+    border: 1px solid #dbdbdb;
+    border-radius: 10px;
+    outline: none;
+    transition: border-color 0.15s ease, background 0.15s ease;
+    letter-spacing: -0.2px;
+  }
+  .field input::placeholder {
+    color: #b8b8b8;
+    letter-spacing: -0.1px;
+  }
+  .field input:focus {
+    border-color: #a8a8a8;
+    background: #fff;
+  }
+  .field input.invalid {
+    border-color: #ed4956;
+    background: #fff8f8;
+  }
+  .field input.valid {
+    border-color: #0095f6;
+  }
+
+  /* Toggle eye */
+  .toggle-eye {
+    position: absolute;
+    left: 12px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #8e8e8e;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .toggle-eye:active { opacity: 0.5; }
+  .toggle-eye svg { width: 20px; height: 20px; }
+
+  /* Error & Hint */
+  .error-msg {
+    display: none;
+    font-size: 12px;
+    color: #ed4956;
+    margin-top: 5px;
+    padding-right: 4px;
+    line-height: 1.3;
+    letter-spacing: -0.1px;
+  }
+  .error-msg.show { display: block; }
+
+  .hint {
+    display: block;
+    font-size: 11px;
+    color: #8e8e8e;
+    margin-top: 5px;
+    padding-right: 4px;
+    letter-spacing: -0.1px;
+  }
+  .hint.weak   { color: #ed4956; }
+  .hint.medium { color: #ff9500; }
+  .hint.strong { color: #0095f6; }
+
+  /* Strength bar */
+  .strength-bar {
+    height: 3px;
+    background: #efefef;
+    border-radius: 2px;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+  .strength-bar .fill {
+    height: 100%;
+    width: 0%;
+    background: #ed4956;
+    border-radius: 2px;
+    transition: width 0.3s ease, background 0.3s ease;
+  }
+
+  /* ================= Submit Button ================= */
+  .submit-btn {
+    width: 100%;
+    height: 48px;
+    margin-top: 20px;
+    background: #0095f6;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.15s ease, opacity 0.15s ease;
+    letter-spacing: -0.2px;
+  }
+  .submit-btn:active { background: #0074cc; }
+  .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* Forgot link */
+  .forgot-link {
+    display: block;
+    text-align: center;
+    margin-top: 18px;
+    font-size: 14px;
+    color: #0095f6;
+    text-decoration: none;
+    font-weight: 500;
+    letter-spacing: -0.1px;
+  }
+  .forgot-link:active { opacity: 0.5; }
+
+  /* ================= Toast (iOS style) ================= */
+  .toast {
+    position: absolute;
+    bottom: 90px;
+    left: 50%;
+    transform: translateX(-50%) translateY(120px);
+    min-width: 200px;
+    max-width: 85%;
+    padding: 12px 20px;
+    background: rgba(0, 0, 0, 0.82);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 22px;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.35s ease;
+    z-index: 999;
+    letter-spacing: -0.1px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+  }
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+  .toast.success { background: rgba(0, 149, 246, 0.95); }
+  .toast.error   { background: rgba(237, 73, 86, 0.95); }
+
+  /* ================= Home Indicator ================= */
+  .home-indicator {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 134px;
+    height: 5px;
+    background: #000;
+    border-radius: 100px;
+    z-index: 50;
+    opacity: 0.9;
+  }
+
+  /* Shake animation */
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%      { transform: translateX(-6px); }
+    40%      { transform: translateX(6px); }
+    60%      { transform: translateX(-4px); }
+    80%      { transform: translateX(4px); }
+  }
+  .field input.invalid { animation: shake 0.35s ease; }
+
+  /* ================= Mobile ================= */
+  @media (max-width: 450px) {
+    body { padding: 0; background: #fff; }
+    .iphone {
+      width: 100%;
+      height: 100vh;
+      max-height: 100vh;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    .notch { display: none; }
+    .status-bar { padding-top: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="iphone">
+  <div class="notch"></div>
+
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <span class="time">9:41</span>
+    <div class="icons">
+      <svg width="18" height="12" viewBox="0 0 18 12" fill="none"><rect x="0" y="7" width="3" height="5" rx="0.5" fill="#000"/><rect x="5" y="5" width="3" height="7" rx="0.5" fill="#000"/><rect x="10" y="2.5" width="3" height="9.5" rx="0.5" fill="#000"/><rect x="15" y="0" width="3" height="12" rx="0.5" fill="#000"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M8 2.5C10.5 2.5 12.7 3.5 14.3 5.1L15.7 3.7C13.7 1.7 11 0.5 8 0.5C5 0.5 2.3 1.7 0.3 3.7L1.7 5.1C3.3 3.5 5.5 2.5 8 2.5Z" fill="#000"/><path d="M8 6C9.5 6 10.8 6.6 11.8 7.6L13.2 6.2C11.8 4.8 10 4 8 4C6 4 4.2 4.8 2.8 6.2L4.2 7.6C5.2 6.6 6.5 6 8 6Z" fill="#000"/><path d="M8 9.5C8.8 9.5 9.5 9.8 10 10.3L8 12.3L6 10.3C6.5 9.8 7.2 9.5 8 9.5Z" fill="#000"/></svg>
+      <svg width="26" height="12" viewBox="0 0 26 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="3" fill="none" stroke="#000" stroke-opacity="0.35"/><rect x="2" y="2" width="18" height="8" rx="1.5" fill="#000"/><path d="M23 4V8C24 7.5 24 4.5 23 4Z" fill="#000" fill-opacity="0.4"/></svg>
+    </div>
+  </div>
+
+  <!-- Nav Bar -->
+  <div class="nav-bar">
+    <button class="back-btn" aria-label="رجوع">
+      <svg viewBox="0 0 12 20" fill="none"><path d="M10 1L2 10L10 19" stroke="#0095f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="title">كلمة المرور</div>
+    <div style="width:40px"></div>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+    <h1 class="page-title">تغيير كلمة المرور</h1>
+    <p class="page-subtitle">يجب أن تتكوّن كلمة المرور الجديدة من 8 أحرف على الأقل، وأن تختلف عن كلمة المرور الحالية.</p>
+
+    <form id="passwordForm" class="password-screen" novalidate>
+
+      <!-- Current Password -->
+      <div class="field">
+        <label for="currentPassword">كلمة المرور الحالية</label>
+        <div class="input-wrap">
+          <input type="password" id="currentPassword" placeholder="أدخل كلمة المرور الحالية" autocomplete="current-password" />
+          <button type="button" class="toggle-eye" data-target="currentPassword" aria-label="إظهار">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M1 12C1 12 5 4 12 4C19 4 23 12 23 12C23 12 19 20 12 20C5 20 1 12 1 12Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.8"/></svg>
+          </button>
+        </div>
+        <span class="error-msg" id="currentError"></span>
+      </div>
+
+      <!-- New Password -->
+      <div class="field">
+        <label for="newPassword">كلمة المرور الجديدة</label>
+        <div class="input-wrap">
+          <input type="password" id="newPassword" placeholder="أدخل كلمة المرور الجديدة" autocomplete="new-password" />
+          <button type="button" class="toggle-eye" data-target="newPassword" aria-label="إظهار">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M1 12C1 12 5 4 12 4C19 4 23 12 23 12C23 12 19 20 12 20C5 20 1 12 1 12Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.8"/></svg>
+          </button>
+        </div>
+        <div class="strength-bar"><div class="fill" id="strengthFill"></div></div>
+        <span class="hint" id="strengthHint"></span>
+        <span class="error-msg" id="newError"></span>
+      </div>
+
+      <!-- Confirm Password -->
+      <div class="field">
+        <label for="confirmPassword">تأكيد كلمة المرور الجديدة</label>
+        <div class="input-wrap">
+          <input type="password" id="confirmPassword" placeholder="أعد إدخال كلمة المرور الجديدة" autocomplete="new-password" />
+          <button type="button" class="toggle-eye" data-target="confirmPassword" aria-label="إظهار">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M1 12C1 12 5 4 12 4C19 4 23 12 23 12C23 12 19 20 12 20C5 20 1 12 1 12Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.8"/></svg>
+          </button>
+        </div>
+        <span class="error-msg" id="confirmError"></span>
+      </div>
+
+      <button type="submit" id="submitBtn" class="submit-btn">تأكيد</button>
+      <a href="#" class="forgot-link" id="forgotLink">هل نسيت كلمة المرور؟</a>
+    </form>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="home-indicator"></div>
+</div>
+
+<script>
+/* =========================================================
+   In-Memory Store — تخزين مؤقت في الذاكرة فقط
+   ========================================================= */
+const MemoryDB = (() => {
+  let users = {
+    zaid: { username: 'zaid', email: 'zaid@example.com', password: 'OldPass@123' }
+  };
+  return {
+    getUser: (u) => users[u] || null,
+    updatePassword: (u, np) => {
+      if (!users[u]) throw new Error('المستخدم غير موجود');
+      users[u].password = np;
+      return users[u];
+    }
+  };
+})();
+window.MemoryDB = MemoryDB;
+console.log('%c✅ MemoryDB جاهز — كلمة المرور التجريبية: OldPass@123', 'color:#0095f6;font-weight:bold');
+
+/* =========================================================
+   منطق الشاشة
+   ========================================================= */
+document.addEventListener('DOMContentLoaded', () => {
+  const form         = document.getElementById('passwordForm');
+  const currentInput = document.getElementById('currentPassword');
+  const newInput     = document.getElementById('newPassword');
+  const confirmInput = document.getElementById('confirmPassword');
+  const submitBtn    = document.getElementById('submitBtn');
+  const currentError = document.getElementById('currentError');
+  const newError     = document.getElementById('newError');
+  const confirmError = document.getElementById('confirmError');
+  const strengthHint = document.getElementById('strengthHint');
+  const strengthFill = document.getElementById('strengthFill');
+
+  // ===== Toast =====
+  let toastTimer;
+  function showToast(msg, type = 'success') {
+    const t = document.getElementById('toast');
+    clearTimeout(toastTimer);
+    t.textContent = msg;
+    t.className = 'toast show ' + type;
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  // ===== Error =====
+  function setError(input, errorEl, msg) {
+    if (msg) {
+      input.classList.add('invalid');
+      input.classList.remove('valid');
+      errorEl.textContent = msg;
+      errorEl.classList.add('show');
+    } else {
+      input.classList.remove('invalid');
+      errorEl.textContent = '';
+      errorEl.classList.remove('show');
+    }
+  }
+
+  // ===== Strength =====
+  function evaluateStrength(pwd) {
+    let s = 0;
+    if (pwd.length >= 8) s++;
+    if (/[A-Z]/.test(pwd)) s++;
+    if (/[a-z]/.test(pwd)) s++;
+    if (/[0-9]/.test(pwd)) s++;
+    if (/[^A-Za-z0-9]/.test(pwd)) s++;
+    return s;
+  }
+  function updateStrength() {
+    const pwd = newInput.value;
+    if (!pwd) {
+      strengthHint.textContent = '';
+      strengthHint.className = 'hint';
+      strengthFill.style.width = '0%';
+      return;
+    }
+    const score = evaluateStrength(pwd);
+    const labels = ['ضعيفة جداً','ضعيفة','متوسطة','جيدة','قوية','قوية جداً'];
+    const colors = ['#ed4956','#ed4956','#ff9500','#ff9500','#0095f6','#0095f6'];
+    const widths = ['15%','30%','50%','70%','90%','100%'];
+    strengthHint.textContent = 'قوة كلمة المرور: ' + labels[score];
+    strengthHint.className = 'hint ' + (score <= 1 ? 'weak' : score <= 3 ? 'medium' : 'strong');
+    strengthFill.style.width = widths[score];
+    strengthFill.style.background = colors[score];
+  }
+
+  // ===== Validate =====
+  function validate() {
+    let ok = true;
+    if (!currentInput.value.trim()) {
+      setError(currentInput, currentError, 'يرجى إدخال كلمة المرور الحالية'); ok = false;
+    } else setError(currentInput, currentError, '');
+
+    const nv = newInput.value;
+    if (!nv) { setError(newInput, newError, 'يرجى إدخال كلمة المرور الجديدة'); ok = false; }
+    else if (nv.length < 8) { setError(newInput, newError, 'كلمة المرور يجب أن تكون 8 أحرف على الأقل'); ok = false; }
+    else if (nv === currentInput.value) { setError(newInput, newError, 'كلمة المرور الجديدة يجب أن تختلف عن الحالية'); ok = false; }
+    else setError(newInput, newError, '');
+
+    if (!confirmInput.value) { setError(confirmInput, confirmError, 'يرجى تأكيد كلمة المرور'); ok = false; }
+    else if (confirmInput.value !== nv) { setError(confirmInput, confirmError, 'كلمتا المرور غير متطابقتين'); ok = false; }
+    else setError(confirmInput, confirmError, '');
+
+    return ok;
+  }
+
+  // ===== Live validation =====
+  confirmInput.addEventListener('input', () => {
+    if (confirmInput.value && confirmInput.value !== newInput.value)
+      setError(confirmInput, confirmError, 'كلمتا المرور غير متطابقتين');
+    else setError(confirmInput, confirmError, '');
+  });
+  newInput.addEventListener('input', () => {
+    updateStrength();
+    if (confirmInput.value) {
+      if (confirmInput.value !== newInput.value)
+        setError(confirmInput, confirmError, 'كلمتا المرور غير متطابقتين');
+      else setError(confirmInput, confirmError, '');
+    }
+  });
+  currentInput.addEventListener('input', () => setError(currentInput, currentError, ''));
+
+  // ===== Toggle eye =====
+  document.querySelectorAll('.toggle-eye').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = document.getElementById(btn.dataset.target);
+      const isPwd = target.type === 'password';
+      target.type = isPwd ? 'text' : 'password';
+      btn.innerHTML = isPwd
+        ? '<svg viewBox="0 0 24 24" fill="none"><path d="M3 3L21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M10.6 10.6C10.2 11 10 11.5 10 12C10 13.1 10.9 14 12 14C12.5 14 13 13.8 13.4 13.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6.7 6.7C4 8.4 2 12 2 12C2 12 5 18 12 18C13.7 18 15.2 17.5 16.5 16.8M9.9 5.2C10.6 5.1 11.3 5 12 5C19 5 22 12 22 12C22 12 21.4 13.4 20.3 14.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="none"><path d="M1 12C1 12 5 4 12 4C19 4 23 12 23 12C23 12 19 20 12 20C5 20 1 12 1 12Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.8"/></svg>';
+    });
+  });
+
+  // ===== Submit =====
+  const CURRENT_USERNAME = 'zaid';
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!validate()) {
+      showToast('يرجى تصحيح الأخطاء قبل المتابعة', 'error');
+      const fi = form.querySelector('.invalid');
+      if (fi) fi.focus();
+      return;
+    }
+    submitBtn.disabled = true;
+    const orig = submitBtn.textContent;
+    submitBtn.textContent = 'جارٍ التحقق...';
+    try {
+      const user = window.MemoryDB.getUser(CURRENT_USERNAME);
+      if (!user) throw new Error('المستخدم غير موجود');
+      if (user.password !== currentInput.value) {
+        setError(currentInput, currentError, 'كلمة المرور الحالية غير صحيحة');
+        showToast('كلمة المرور الحالية غير صحيحة', 'error');
+        return;
+      }
+      submitBtn.textContent = 'جارٍ الحفظ...';
+      await new Promise(r => setTimeout(r, 700));
+      window.MemoryDB.updatePassword(CURRENT_USERNAME, newInput.value);
+      showToast('تم تغيير كلمة المرور بنجاح ✓', 'success');
+      form.reset();
+      strengthHint.textContent = '';
+      strengthHint.className = 'hint';
+      strengthFill.style.width = '0%';
+    } catch (err) {
+      showToast('حدث خطأ: ' + err.message, 'error');
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = orig;
+    }
+  });
+
+  // Forgot link
+  document.getElementById('forgotLink').addEventListener('click', (e) => {
+    e.preventDefault();
+    showToast('سيتم إرسال رابط الاستعادة إلى بريدك', 'success');
+  });
+});
+</script>
+</body>
+</html>

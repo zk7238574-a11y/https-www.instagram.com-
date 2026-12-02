@@ -1,0 +1,356 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Meta Account</title>
+<style>
+  * { 
+    margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; 
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  html, body { background-color: #000000; color: #ffffff; height: 100%; overflow-x: hidden; }
+
+  .app-container { width: 100%; max-width: 600px; margin: 0 auto; padding: 20px 16px; display: flex; flex-direction: column; min-height: 100vh; }
+
+  /* ================= Login / Signup UI ================= */
+  .center-screen { display: flex; flex-direction: column; justify-content: center; align-items: center; height: 80vh; text-align: center; }
+  .logo-meta { width: 60px; height: 60px; margin-bottom: 20px; }
+
+  /* ================= Change Password UI (Exactly as Image) ================= */
+  .back-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 40px; height: 40px; background-color: #1c1c1e; border-radius: 50%;
+    border: none; color: #fff; cursor: pointer; margin-bottom: 24px; margin-top: 10px;
+  }
+  .back-btn:active { opacity: 0.6; }
+  .back-btn svg { width: 18px; height: 18px; }
+
+  h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 8px; }
+  .subtitle { font-size: 15px; color: #e4e6eb; line-height: 1.4; letter-spacing: -0.2px; margin-bottom: 6px; }
+  .link { color: #1877f2; text-decoration: none; font-size: 15px; display: inline-block; cursor: pointer; }
+  .link:active { text-decoration: underline; }
+  
+  .field { margin-bottom: 12px; position: relative; }
+  .field input {
+    width: 100%; height: 54px; padding: 0 16px; font-size: 17px; color: #fff;
+    background-color: #1c1c1e; border: 1px solid #3a3a3c; border-radius: 12px;
+    outline: none; transition: border-color 0.2s;
+  }
+  .field input::placeholder { color: #8e8e93; }
+  .field input:focus { border-color: #1877f2; }
+  .field input.invalid { border-color: #ed4956; background-color: #2a1a1c; }
+
+  .error-msg { display: none; font-size: 13px; color: #ed4956; margin-top: 6px; padding-left: 4px; }
+  .error-msg.show { display: block; }
+
+  .submit-btn {
+    width: 100%; height: 56px; margin-top: 24px; background-color: #1877f2; color: #fff;
+    border: none; border-radius: 14px; font-size: 17px; font-weight: 600;
+    cursor: pointer; transition: background-color 0.2s;
+  }
+  .submit-btn:active { background-color: #166fe5; }
+  .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .btn-secondary {
+    width: 100%; height: 56px; margin-top: 12px; background: transparent;
+    color: #1877f2; border: 1px solid #3a3a3c; border-radius: 14px;
+    font-size: 17px; font-weight: 600; cursor: pointer;
+  }
+
+  /* ================= Toast ================= */
+  .toast {
+    position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%) translateY(100px);
+    min-width: 200px; max-width: 90%; padding: 14px 24px; background: rgba(44, 44, 46, 0.95);
+    backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); color: #fff;
+    font-size: 15px; font-weight: 500; border-radius: 24px; text-align: center;
+    opacity: 0; pointer-events: none; transition: all 0.3s cubic-bezier(0.32, 0.72, 0, 1); z-index: 999;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  .toast.success { background: rgba(24, 119, 242, 0.95); }
+  .toast.error { background: rgba(237, 73, 86, 0.95); }
+
+  @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .field input.invalid { animation: shake 0.3s ease; }
+
+  /* Helper to hide screens */
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+
+  <!-- ================= SCREEN: LOGIN / SIGNUP ================= -->
+  <div id="screen-auth" class="center-screen hidden">
+    <svg class="logo-meta" viewBox="0 0 36 36" fill="none"><path d="M18 36C27.9411 36 36 27.9411 36 18C36 8.05887 27.9411 0 18 0C8.05887 0 0 8.05887 0 18C0 27.9411 8.05887 36 18 36Z" fill="#0064E0"/><path d="M15.5 24.5C14.5 24.5 13.5 24 13 23C12.5 22 12.5 21 13 20L18 11C18.5 10 19.5 9.5 20.5 9.5C21.5 9.5 22.5 10 23 11L27 18C27.5 19 27.5 20 27 21C26.5 22 25.5 22.5 24.5 22.5H15.5Z" fill="white"/></svg>
+    <h1 id="authTitle" style="margin-bottom: 20px;">Log into your account</h1>
+    
+    <form id="authForm" style="width: 100%;">
+      <div class="field">
+        <input type="text" id="authUser" placeholder="Username" autocomplete="username" />
+        <span class="error-msg" id="authUserErr"></span>
+      </div>
+      <div class="field">
+        <input type="password" id="authPass" placeholder="Password" autocomplete="current-password" />
+        <span class="error-msg" id="authPassErr"></span>
+      </div>
+      <button type="submit" class="submit-btn" id="authSubmitBtn">Log in</button>
+    </form>
+    <button class="btn-secondary" id="authToggleBtn" style="margin-top: 20px;">Create new account</button>
+  </div>
+
+  <!-- ================= SCREEN: CHANGE PASSWORD (Matches Image) ================= -->
+  <div id="screen-change" class="hidden">
+    <button class="back-btn" onclick="logout()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+
+    <h1>Change password</h1>
+    <p class="subtitle">You'll use this password to log into your Meta Account. Use at least 6 letters and numbers.</p>
+    <a class="link" style="margin-bottom: 24px;">Learn how to create a strong password</a>
+
+    <form id="changeForm">
+      <div class="field">
+        <input type="password" id="currPass" placeholder="Current password (Updated Nov 30, 2026)" autocomplete="current-password" />
+        <span class="error-msg" id="currPassErr"></span>
+      </div>
+      <div class="field">
+        <input type="password" id="newPass" placeholder="New password" autocomplete="new-password" />
+        <span class="error-msg" id="newPassErr"></span>
+      </div>
+      <div class="field">
+        <input type="password" id="confPass" placeholder="Re-type new password" autocomplete="new-password" />
+        <span class="error-msg" id="confPassErr"></span>
+      </div>
+      
+      <a class="link" style="display: block; margin: 16px 0;">Forgot your password?</a>
+      
+      <p class="subtitle" style="font-size: 14px;">
+        If someone else used your account, log out of other devices in <a class="link">Meta Account settings</a>
+      </p>
+      
+      <button type="submit" class="submit-btn">Change password</button>
+    </form>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   IndexedDB Setup (Real Database)
+   ========================================================= */
+const DB_NAME = 'MetaDatabase';
+const STORE_NAME = 'users';
+let db;
+
+function initDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = (e) => {
+      const database = e.target.result;
+      if (!database.objectStoreNames.contains(STORE_NAME)) {
+        database.createObjectStore(STORE_NAME, { keyPath: 'username' });
+      }
+    };
+    req.onsuccess = (e) => { db = e.target.result; resolve(); };
+    req.onerror = (e) => reject(e.target.error);
+  });
+}
+
+function dbGet(username) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readonly');
+    const store = tx.objectStore(STORE_NAME);
+    const req = store.get(username);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function dbPut(user) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    const store = tx.objectStore(STORE_NAME);
+    const req = store.put(user);
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+  });
+}
+
+/* =========================================================
+   UI Logic & State
+   ========================================================= */
+let currentUser = null;
+let isLoginMode = true;
+const todayDate = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+document.getElementById('currPass').placeholder = `Current password (Updated ${todayDate})`;
+
+let toastTimer;
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  clearTimeout(toastTimer);
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function setError(inputId, errorId, msg) {
+  const input = document.getElementById(inputId);
+  const err = document.getElementById(errorId);
+  if (msg) {
+    input.classList.add('invalid');
+    err.textContent = msg;
+    err.classList.add('show');
+  } else {
+    input.classList.remove('invalid');
+    err.textContent = '';
+    err.classList.remove('show');
+  }
+}
+
+function switchScreen(screenId) {
+  document.querySelectorAll('.app-container > div').forEach(div => div.classList.add('hidden'));
+  document.getElementById(screenId).classList.remove('hidden');
+}
+
+function logout() {
+  currentUser = null;
+  document.getElementById('authForm').reset();
+  switchScreen('screen-auth');
+  showToast('Logged out successfully', 'success');
+}
+
+/* =========================================================
+   Auth Logic (Login & Signup)
+   ========================================================= */
+document.getElementById('authToggleBtn').addEventListener('click', () => {
+  isLoginMode = !isLoginMode;
+  document.getElementById('authTitle').textContent = isLoginMode ? 'Log into your account' : 'Create a new account';
+  document.getElementById('authSubmitBtn').textContent = isLoginMode ? 'Log in' : 'Sign up';
+  document.getElementById('authToggleBtn').textContent = isLoginMode ? 'Create new account' : 'Back to Log in';
+  document.getElementById('authForm').reset();
+});
+
+document.getElementById('authForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const u = document.getElementById('authUser').value.trim();
+  const p = document.getElementById('authPass').value;
+
+  if (!u || !p) { showToast('Please fill all fields', 'error'); return; }
+  
+  setError('authUser', 'authUserErr', '');
+  setError('authPass', 'authPassErr', '');
+
+  const btn = document.getElementById('authSubmitBtn');
+  btn.disabled = true;
+  btn.textContent = isLoginMode ? 'Logging in...' : 'Signing up...';
+
+  try {
+    const existingUser = await dbGet(u);
+
+    if (isLoginMode) {
+      // Login Flow
+      if (!existingUser || existingUser.password !== p) {
+        throw new Error('Incorrect username or password.');
+      }
+      currentUser = existingUser;
+      showToast('Welcome back!', 'success');
+      switchScreen('screen-change');
+    } else {
+      // Signup Flow
+      if (existingUser) throw new Error('Username already taken.');
+      if (p.length < 6) throw new Error('Password must be 6+ characters.');
+      
+      const newUser = { username: u, password: p };
+      await dbPut(newUser);
+      currentUser = newUser;
+      showToast('Account created successfully!', 'success');
+      switchScreen('screen-change');
+    }
+  } catch (err) {
+    setError('authPass', 'authPassErr', err.message);
+    showToast(err.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = isLoginMode ? 'Log in' : 'Sign up';
+  }
+});
+
+/* =========================================================
+   Change Password Logic
+   ========================================================= */
+document.getElementById('changeForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const oldP = document.getElementById('currPass').value;
+  const newP = document.getElementById('newPass').value;
+  const confP = document.getElementById('confPass').value;
+
+  let valid = true;
+  if (!oldP) { setError('currPass', 'currPassErr', 'Current password is required.'); valid = false; }
+  if (newP.length < 6) { setError('newPass', 'newPassErr', 'New password must be 6+ characters.'); valid = false; }
+  if (newP !== confP) { setError('confPass', 'confPassErr', 'Passwords do not match.'); valid = false; }
+  
+  if (!valid) { showToast('Please fix the errors.', 'error'); return; }
+
+  const btn = e.target.querySelector('button[type="submit"]');
+  btn.disabled = true;
+  const origText = btn.textContent;
+  btn.textContent = 'Changing...';
+
+  try {
+    // Verify current password against DB
+    const user = await dbGet(currentUser.username);
+    if (user.password !== oldP) throw new Error('Incorrect current password.');
+
+    // Save new password to DB
+    user.password = newP;
+    await dbPut(user);
+    
+    showToast('Password changed successfully.', 'success');
+    document.getElementById('changeForm').reset();
+    setError('currPass', 'currPassErr', '');
+    setError('newPass', 'newPassErr', '');
+    setError('confPass', 'confPassErr', '');
+    
+    // Logout after password change to force re-login (Realistic flow)
+    logout();
+    
+  } catch (err) {
+    setError('currPass', 'currPassErr', err.message);
+    showToast(err.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = origText;
+  }
+});
+
+document.getElementById('confPass').addEventListener('input', (e) => {
+  if (e.target.value && e.target.value !== document.getElementById('newPass').value) {
+    setError('confPass', 'confPassErr', 'Passwords do not match.');
+  } else {
+    setError('confPass', 'confPassErr', '');
+  }
+});
+
+/* =========================================================
+   Init App
+   ========================================================= */
+async function startApp() {
+  try {
+    await initDB();
+    switchScreen('screen-auth');
+  } catch (err) {
+    console.error('Database error:', err);
+    showToast('Failed to load database', 'error');
+  }
+}
+startApp();
+</script>
+</body>
+</html>
